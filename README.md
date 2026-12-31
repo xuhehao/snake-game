@@ -42,7 +42,7 @@ npm run lint && npm run typecheck && npm test && npm run build
 ```
 .
 ├─ .github/workflows/
-│  ├─ ci.yml          # CI：push/PR 时跑 lint → typecheck → test → build
+│  ├─ ci.yml          # CI：push main / PR 时跑 lint → typecheck → test → build
 │  ├─ deploy.yml      # CD：push 到 main 时构建并部署到 GitHub Pages
 │  └─ release.yml     # 发布：push v* 标签时打包 dist 并创建 GitHub Release
 ├─ docs/superpowers/  # 设计文档与实施计划（学习记录）
@@ -160,7 +160,7 @@ git push origin v1.0.0
 
 | 文件 | 触发条件 | 做什么 | 你会在哪看到结果 |
 |---|---|---|---|
-| `ci.yml` | 任意 `push`、`pull_request` | lint → typecheck → test → build | PR 底部检查、Actions 页 |
+| `ci.yml` | `push` 到 `main`、所有 `pull_request` | lint → typecheck → test → build | PR 底部检查、Actions 页 |
 | `deploy.yml` | `push` 到 `main` | 构建 `dist/` 并部署到 GitHub Pages | 在线地址更新、Actions 页 |
 | `release.yml` | 推送 `v*` 标签 | 构建、打包 zip、创建 Release | Releases 页 |
 
