@@ -9,6 +9,7 @@ const COLORS = {
   snakeBody: '#38bdf8',
   snakeHead: '#7dd3fc',
   food: '#f87171',
+  poison: '#a78bfa',
   overlay: 'rgba(15, 23, 42, 0.72)',
   text: '#e2e8f0',
 };
@@ -54,6 +55,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
 
     if (state.phase !== 'gameover') {
       drawCell(ctx, state.food.x, state.food.y, COLORS.food);
+      if (state.poison) drawCell(ctx, state.poison.x, state.poison.y, COLORS.poison);
     }
 
     for (let i = state.snake.length - 1; i >= 0; i--) {
