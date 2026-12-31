@@ -1,4 +1,4 @@
-export const GRID = '20';
+export const GRID = 20;
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 export type Phase = 'idle' | 'running' | 'paused' | 'gameover';
