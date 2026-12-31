@@ -1,0 +1,24 @@
+{
+  "name": "snake-game",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A keyboard-controlled Snake game in the browser, built to learn CI/CD with GitHub Actions.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.1",
+    "vite": "^6.0.6",
+    "vitest": "^2.1.8"
+  }
+}
