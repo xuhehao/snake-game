@@ -11,6 +11,7 @@ export interface Point {
 export interface GameState {
   snake: Point[];
   food: Point;
+  poison: Point | null;
   dir: Direction;
   nextDir: Direction;
   score: number;
@@ -23,6 +24,7 @@ const INITIAL_LENGTH = 3;
 const BASE_INTERVAL_MS = 200;
 const STEP_MS = 8;
 const MIN_INTERVAL_MS = 80;
+const POISON_CHANCE = 0.15;
 
 const VECTORS: Record<Direction, Point> = {
   up: { x: 0, y: -1 },
@@ -39,8 +41,8 @@ function keyOf(point: Point): string {
   return `${point.x},${point.y}`;
 }
 
-function spawnFood(snake: Point[], rng: Rng): Point | null {
-  const occupied = new Set(snake.map(keyOf));
+function spawnFood(snake: Point[], rng: Rng, extraExcluded: Point[] = []): Point | null {
+  const occupied = new Set([...snake, ...extraExcluded].map(keyOf));
   const empty: Point[] = [];
   for (let y = 0; y < GRID; y++) {
     for (let x = 0; x < GRID; x++) {
@@ -52,6 +54,12 @@ function spawnFood(snake: Point[], rng: Rng): Point | null {
   return empty[index];
 }
 
+function rollPoison(snake: Point[], food: Point, rng: Rng): Point | null {
+  if (snake.length <= INITIAL_LENGTH) return null;
+  if (rng() >= POISON_CHANCE) return null;
+  return spawnFood(snake, rng, [food]);
+}
+
 export function createGame(rng: Rng = Math.random): GameState {
   const snake: Point[] = [
     { x: 10, y: 10 },
@@ -61,6 +69,7 @@ export function createGame(rng: Rng = Math.random): GameState {
   return {
     snake,
     food: spawnFood(snake, rng) ?? { x: 0, y: 0 },
+    poison: null,
     dir: 'right',
     nextDir: 'right',
     score: 0,
@@ -99,6 +108,21 @@ export function tick(state: GameState, rng: Rng = Math.random): GameState {
     return { ...state, dir, phase: 'gameover' };
   }
 
+  const eatingPoison = state.poison !== null && samePoint(newHead, state.poison);
+  if (eatingPoison) {
+    const snake =
+      state.snake.length > INITIAL_LENGTH
+        ? [newHead, ...state.snake.slice(0, -2)]
+        : [newHead, ...state.snake.slice(0, -1)];
+    return {
+      ...state,
+      dir,
+      snake,
+      poison: null,
+      score: Math.max(0, state.score - 1),
+    };
+  }
+
   const eating = samePoint(newHead, state.food);
   const bodyToCheck = eating ? state.snake : state.snake.slice(0, -1);
   if (bodyToCheck.some((p) => samePoint(p, newHead))) {
@@ -111,7 +135,8 @@ export function tick(state: GameState, rng: Rng = Math.random): GameState {
     if (food === null) {
       return { ...state, dir, snake, food: newHead, score: state.score + 1, phase: 'gameover' };
     }
-    return { ...state, dir, snake, food, score: state.score + 1 };
+    const poison = state.poison ?? rollPoison(snake, food, rng);
+    return { ...state, dir, snake, food, poison, score: state.score + 1 };
   }
 
   const snake = [newHead, ...state.snake.slice(0, -1)];

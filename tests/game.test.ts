@@ -22,6 +22,11 @@ function isOnSnake(point: Point, snake: Point[]): boolean {
   return snake.some((p) => p.x === point.x && p.y === point.y);
 }
 
+function sequenceRng(values: number[]): () => number {
+  let index = 0;
+  return () => values[Math.min(index++, values.length - 1)];
+}
+
 describe('createGame', () => {
   it('starts idle with a snake of length 3 heading right', () => {
     const state = createGame(zeroRng);
@@ -235,5 +240,97 @@ describe('intervalFor', () => {
     expect(intervalFor(10)).toBe(144);
     expect(intervalFor(18)).toBe(80);
     expect(intervalFor(100)).toBe(80);
+  });
+});
+
+describe('poison', () => {
+  it('starts with no poison on the board', () => {
+    expect(createGame(zeroRng).poison).toBeNull();
+  });
+
+  it('spawns poison with 15% chance after eating food', () => {
+    const state = runningState({ food: { x: 11, y: 10 } });
+    // rng calls: food placement (0), poison roll (0.1 < 0.15), poison placement (0)
+    const next = tick(state, sequenceRng([0, 0.1, 0]));
+
+    expect(next.poison).not.toBeNull();
+    expect(next.poison).not.toEqual(next.food);
+    expect(isOnSnake(next.poison as Point, next.snake)).toBe(false);
+  });
+
+  it('does not spawn poison when the roll is at or above 15%', () => {
+    const state = runningState({ food: { x: 11, y: 10 } });
+    const next = tick(state, sequenceRng([0, 0.15]));
+
+    expect(next.poison).toBeNull();
+  });
+
+  it('keeps an existing poison and does not spawn another', () => {
+    const existing = { x: 2, y: 2 };
+    const state = runningState({ food: { x: 11, y: 10 }, poison: existing });
+    const next = tick(state, zeroRng);
+
+    expect(next.poison).toEqual(existing);
+  });
+
+  it('shrinks the snake and loses one point when eaten', () => {
+    const state = runningState({
+      snake: [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 },
+        { x: 7, y: 10 },
+      ],
+      food: { x: 0, y: 0 },
+      poison: { x: 11, y: 10 },
+      score: 2,
+    });
+    const next = tick(state, zeroRng);
+
+    expect(next.phase).toBe('running');
+    expect(next.snake).toEqual([
+      { x: 11, y: 10 },
+      { x: 10, y: 10 },
+      { x: 9, y: 10 },
+    ]);
+    expect(next.score).toBe(1);
+    expect(next.poison).toBeNull();
+  });
+
+  it('never shrinks the snake below length 3', () => {
+    const state = runningState({
+      snake: [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 },
+      ],
+      food: { x: 0, y: 0 },
+      poison: { x: 11, y: 10 },
+      score: 5,
+    });
+    const next = tick(state, zeroRng);
+
+    expect(next.snake).toHaveLength(3);
+    expect(next.snake[0]).toEqual({ x: 11, y: 10 });
+    expect(next.score).toBe(4);
+    expect(next.phase).toBe('running');
+  });
+
+  it('never drops the score below zero', () => {
+    const state = runningState({
+      snake: [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 },
+        { x: 7, y: 10 },
+      ],
+      food: { x: 0, y: 0 },
+      poison: { x: 11, y: 10 },
+      score: 0,
+    });
+    const next = tick(state, zeroRng);
+
+    expect(next.snake).toHaveLength(3);
+    expect(next.score).toBe(0);
   });
 });
