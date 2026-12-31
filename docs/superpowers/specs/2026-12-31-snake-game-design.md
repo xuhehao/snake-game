@@ -109,7 +109,7 @@ snake-game/
   3. `npm ci`
   4. `npm run lint`
   5. `npm run typecheck`
-  6. `npm test -- --run`
+  6. `npm test`
   7. `npm run build`
 
 ### 6.2 `deploy.yml`
@@ -141,7 +141,7 @@ snake-game/
 ## 8. 测试策略
 
 - `tests/game.test.ts` 覆盖：初始状态、移动一步、吃食物增长且计分 +1、食物不与蛇重叠、禁止反向（含暂停/结束状态不变）、撞墙 gameover、撞自己 gameover、`intervalFor` 单调递减有下限、`togglePause` 往返、`reset` 复位。
-- 脚本：`npm test` = `vitest run`；`typecheck` = `tsc --noEmit`；`lint` = `eslint .`；`build` = `tsc --noEmit && vite build`（或 `vite build`）。
+- 脚本：`npm test` = `vitest run`；`typecheck` = `tsc --noEmit`；`lint` = `eslint .`；`build` = `vite build`（类型检查由 `typecheck` 单独负责）。
 
 ## 9. 风险与说明
 
